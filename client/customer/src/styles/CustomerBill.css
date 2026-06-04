@@ -1,0 +1,375 @@
+/* ==========================================
+   📌 CUSTOMER BILL STYLES
+   ========================================== */
+
+   * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  .customer-bill-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  /* Loading State */
+  .loading-bill {
+    text-align: center;
+    color: white;
+  }
+  
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255,255,255,0.3);
+    border-top: 4px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .loading-bill p {
+    font-size: 18px;
+    opacity: 0.9;
+  }
+  
+  /* Error State */
+  .error-bill {
+    text-align: center;
+    color: white;
+    padding: 40px;
+  }
+  
+  .error-bill h2 {
+    font-size: 32px;
+    margin-bottom: 15px;
+  }
+  
+  .error-bill p {
+    font-size: 16px;
+    opacity: 0.9;
+    margin-bottom: 10px;
+  }
+  
+  .error-bill .sub-text {
+    font-size: 14px;
+    opacity: 0.7;
+    margin-bottom: 20px;
+  }
+  
+  .refresh-btn {
+    padding: 12px 30px;
+    background: white;
+    color: #667eea;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .refresh-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+  }
+  
+  /* Bill Card */
+  .customer-bill-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideUp 0.5s ease;
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Header */
+  .bill-header-customer {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .bill-header-customer h1 {
+    font-size: 24px;
+    color: #2c3e50;
+    margin-bottom: 5px;
+  }
+  
+  .bill-number {
+    font-size: 14px;
+    color: #7f8c8d;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  
+  .table-info {
+    font-size: 16px;
+    color: #3498db;
+    margin-top: 5px;
+    font-weight: 600;
+  }
+  
+  /* Status Bar */
+  .payment-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: white;
+    font-weight: bold;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+  
+  .status-icon {
+    font-size: 20px;
+  }
+  
+  .status-text {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  
+  /* Items */
+  .bill-items-customer h3 {
+    font-size: 16px;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #ecf0f1;
+  }
+  
+  .bill-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  
+  .item-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .item-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 15px;
+  }
+  
+  .item-qty {
+    font-size: 13px;
+    color: #7f8c8d;
+    margin-top: 2px;
+  }
+  
+  .item-price {
+    font-weight: bold;
+    color: #2c3e50;
+    font-size: 15px;
+  }
+  
+  /* Divider */
+  .bill-divider {
+    height: 2px;
+    background: #2c3e50;
+    margin: 15px 0;
+    border-radius: 1px;
+  }
+  
+  /* Summary */
+  .bill-summary-customer {
+    margin-bottom: 15px;
+  }
+  
+  .summary-line-customer {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 15px;
+    color: #555;
+  }
+  
+  .summary-line-customer.discount {
+    color: #e74c3c;
+  }
+  
+  .summary-line-customer.total {
+    font-size: 20px;
+    font-weight: bold;
+    color: #2c3e50;
+    border-top: 2px solid #2c3e50;
+    margin-top: 8px;
+    padding-top: 12px;
+  }
+  
+  .summary-line-customer.paid {
+    color: #27ae60;
+  }
+  
+  .summary-line-customer.remaining {
+    color: #e74c3c;
+    font-weight: bold;
+  }
+  
+  /* Payment Info */
+  .payment-info-customer {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+  
+  /* Split Info */
+  .split-info-customer {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+  
+  .split-info-customer h3 {
+    font-size: 14px;
+    color: #2c3e50;
+    margin-bottom: 12px;
+  }
+  
+  .split-row-customer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #ecf0f1;
+    font-size: 14px;
+  }
+  
+  .split-row-customer:last-child {
+    border-bottom: none;
+  }
+  
+  .paid-badge {
+    color: #27ae60;
+    font-weight: bold;
+    font-size: 12px;
+    background: #d5f5e3;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  
+  .pending-badge {
+    color: #f39c12;
+    font-weight: bold;
+    font-size: 12px;
+    background: #fef9e7;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  
+  /* Footer */
+  .bill-footer-customer {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px dashed #ecf0f1;
+  }
+  
+  .thank-you {
+    font-size: 16px;
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  
+  .powered {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-top: 5px;
+  }
+  
+  /* Responsive */
+  @media (max-width: 480px) {
+    .customer-bill-container {
+      padding: 10px;
+    }
+    
+    .customer-bill-card {
+      padding: 20px;
+      border-radius: 15px;
+    }
+    
+    .bill-header-customer h1 {
+      font-size: 20px;
+    }
+    
+    .summary-line-customer.total {
+      font-size: 18px;
+    }
+  }
+
+  /* ==========================================
+   📌 WHATSAPP SHARE STYLES
+   ========================================== */
+
+.whatsapp-share {
+    margin: 20px 0;
+    text-align: center;
+  }
+  
+  .whatsapp-btn {
+    width: 100%;
+    padding: 14px;
+    background: #25D366;  /* WhatsApp green */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  .whatsapp-btn:hover {
+    background: #128C7E;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+  }
+  
+  .whatsapp-btn:active {
+    transform: translateY(0);
+  }

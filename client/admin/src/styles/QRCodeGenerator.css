@@ -1,0 +1,202 @@
+/* ==========================================
+   📌 QR CODE GENERATOR STYLES
+   ========================================== */
+
+   .qr-generator-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  
+  .qr-generator-modal {
+    background: white;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 450px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+  
+  .qr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #ecf0f1;
+  }
+  
+  .qr-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #2c3e50;
+  }
+  
+  .close-btn {
+    background: #f3f4f6;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+  
+  .close-btn:hover {
+    background: #e5e7eb;
+  }
+  
+  /* QR Content */
+  .qr-content {
+    padding: 30px;
+    text-align: center;
+  }
+  
+  .qr-placeholder {
+    padding: 40px 20px;
+  }
+  
+  .qr-icon {
+    font-size: 64px;
+    margin-bottom: 15px;
+  }
+  
+  .qr-placeholder p {
+    color: #7f8c8d;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  
+  .generate-btn {
+    padding: 14px 32px;
+    background: #f97316;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .generate-btn:hover:not(:disabled) {
+    background: #ea580c;
+    transform: translateY(-2px);
+  }
+  
+  .generate-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* QR Result */
+  .qr-result {
+    animation: fadeIn 0.5s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  .qr-image {
+    width: 250px;
+    height: 250px;
+    border: 3px solid #f97316;
+    border-radius: 12px;
+    padding: 10px;
+    background: white;
+  }
+  
+  .qr-code-text {
+    margin-top: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    color: #7f8c8d;
+    word-break: break-all;
+  }
+  
+  .qr-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 25px;
+  }
+  
+  .qr-actions button {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+  
+  .download-btn {
+    background: #3498db;
+    color: white;
+  }
+  
+  .download-btn:hover {
+    background: #2980b9;
+  }
+  
+  .print-btn {
+    background: #27ae60;
+    color: white;
+  }
+  
+  .print-btn:hover {
+    background: #229954;
+  }
+  
+  .regenerate-btn {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  
+  .regenerate-btn:hover {
+    background: #e5e7eb;
+  }
+  
+  /* Footer */
+  .qr-footer {
+    padding: 15px 24px;
+    background: #f8f9fa;
+    border-top: 1px solid #ecf0f1;
+  }
+  
+  .qr-footer p {
+    margin: 0;
+    font-size: 13px;
+    color: #7f8c8d;
+    text-align: center;
+  }
+  
+  /* Responsive */
+  @media (max-width: 480px) {
+    .qr-generator-modal {
+      margin: 10px;
+    }
+    
+    .qr-content {
+      padding: 20px;
+    }
+    
+    .qr-image {
+      width: 200px;
+      height: 200px;
+    }
+  }
