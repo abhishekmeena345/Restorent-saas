@@ -16,7 +16,7 @@ const CustomerBill = () => {
   const fetchBill = async () => {
     try {
       setLoading(true);
-      const API = axios.create({ baseURL: 'http://localhost:5001/api' });
+      const API = axios.create({ baseURL: 'https://restorent-saas.onrender.com/api' });
       const res = await API.get(`/public/bills/order/${orderId}`);
       setBill(res.data.bill);
       setError('');

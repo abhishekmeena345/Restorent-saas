@@ -12,7 +12,7 @@ const KDSLogin = ({ onLogin }) => {
     setIsLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:5001/api/auth/login', formData);
+      const res = await axios.post('https://restorent-saas.onrender.com/api/auth/login', formData);
       
       // Check if role is chef, manager, or owner
       const role = res.data.user.role;

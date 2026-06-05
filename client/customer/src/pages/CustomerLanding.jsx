@@ -12,7 +12,7 @@ const CustomerLanding = () => {
   const [error, setError] = useState('');
    // ⬅️ NEW: Direct axios instance
    const API = axios.create({
-    baseURL: 'http://localhost:5001/api',
+    baseURL: 'https://restorent-saas.onrender.com/api',
     headers: {
       'Content-Type': 'application/json'
     }

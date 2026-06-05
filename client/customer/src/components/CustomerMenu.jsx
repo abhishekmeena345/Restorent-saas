@@ -17,7 +17,7 @@ const CustomerMenu = () => {
 
   // API setup
   const API = axios.create({
-    baseURL: 'http://localhost:5001/api'
+    baseURL: 'https://restorent-saas.onrender.com/api'
   });
 
   // Load menu data from REAL API

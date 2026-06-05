@@ -9,7 +9,7 @@ const KDSDisplay = ({ token, onLogout }) => {
 
   // API setup
   const API = axios.create({
-    baseURL: 'http://localhost:5001/api',
+    baseURL: 'https://restorent-saas.onrender.com/api',
     headers: { Authorization: `Bearer ${token}` }
   });
 
@@ -40,7 +40,7 @@ const KDSDisplay = ({ token, onLogout }) => {
 
   // Socket.io setup
   useEffect(() => {
-    const newSocket = io('http://localhost:5001');
+    const newSocket = io('https://restorent-saas.onrender.com');
     setSocket(newSocket);
 
     newSocket.on('connect', () => {
