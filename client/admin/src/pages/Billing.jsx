@@ -67,41 +67,37 @@ const Billing = () => {
     }
   };
 
-  // ⬇️ UPI QR Code Helper
   const generateUPILink = (amount, billNumber) => {
-    // ⚠️ YAHAN APNI REAL UPI ID DAALO
-    const upiId = 'yourrestaurant@upi'; // <-- CHANGE THIS
+    const upiId = 'yourrestaurant@upi';
     const name = 'DineSync Restaurant';
     return `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR&tn=${encodeURIComponent('Bill ' + billNumber)}`;
   };
 
-  // ⬇️ WhatsApp Receipt Helper
   const sendWhatsAppReceipt = (bill, phone) => {
-    // ⬇️ FIX: Status khud calculate karo
     const isFullyPaid = (bill.amountPaid || 0) >= (bill.totalAmount || 0);
     const statusText = isFullyPaid ? '✅ PAID' : '⏳ PARTIAL';
     const methodText = (bill.paymentMethod || paymentData.paymentMethod || 'CASH').toUpperCase();
   
     const message = `
-  🍽️ *DineSync - Bill Receipt*
-  
-  Bill #: ${bill.billNumber}
-  Table: ${bill.tableNumber}
-  
-  📋 Items:
-  ${bill.items?.map(item => `• ${item.name} x${item.quantity} = ₹${item.amount}`).join('\n') || 'No items'}
-  
-  💰 Summary:
-  Subtotal: ₹${bill.subtotal || 0}
-  GST (${bill.gstRate || 0}%): ₹${bill.gstAmount || 0}
-  ${bill.discountAmount > 0 ? `Discount: -₹${bill.discountAmount}\n` : ''}
-  *Total: ₹${bill.totalAmount || 0}*
-  
-  💳 Paid: ₹${bill.amountPaid || 0}
-  Method: ${methodText}
-  Status: ${statusText}
-  
-  Thank you! 🙏
+🍽️ *DineSync - Bill Receipt*
+
+Bill #: ${bill.billNumber}
+Table: ${bill.tableNumber}
+
+📋 Items:
+${bill.items?.map(item => `• ${item.name} x${item.quantity} = ₹${item.amount}`).join('\n') || 'No items'}
+
+💰 Summary:
+Subtotal: ₹${bill.subtotal || 0}
+GST (${bill.gstRate || 0}%): ₹${bill.gstAmount || 0}
+${bill.discountAmount > 0 ? `Discount: -₹${bill.discountAmount}\n` : ''}
+*Total: ₹${bill.totalAmount || 0}*
+
+💳 Paid: ₹${bill.amountPaid || 0}
+Method: ${methodText}
+Status: ${statusText}
+
+Thank you! 🙏
     `.trim();
   
     const encodedMessage = encodeURIComponent(message);
@@ -109,6 +105,7 @@ const Billing = () => {
     const whatsappLink = `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
     window.open(whatsappLink, '_blank');
   };
+
   const handlePayment = async (e) => {
     e.preventDefault();
     if (!selectedBill) return;
@@ -119,13 +116,9 @@ const Billing = () => {
         amount: parseFloat(paymentData.amount)
       });
       
-      // ⬇️ FIX: Backend se jo updated bill aaya hai, wohi use karo
       const updatedBill = res.data.bill;
-      
-      // ⬇️ State update karo updated bill se
       setSelectedBill(updatedBill);
       
-      // ⬇️ Ab WhatsApp bhejo updated bill ke saath
       if (paymentData.receiptPhone) {
         sendWhatsAppReceipt(updatedBill, paymentData.receiptPhone);
       }
@@ -145,6 +138,7 @@ const Billing = () => {
       alert(error.response?.data?.message || 'Payment failed');
     }
   };
+
   const handleSplit = async (e) => {
     e.preventDefault();
     if (!selectedBill) return;
@@ -229,31 +223,48 @@ const Billing = () => {
 
   return (
     <div className="billing-container">
-      <h1>💰 Billing & Payments</h1>
+      <div className="billing-header">
+        <h1>💰 Billing & Payments</h1>
+        <p className="billing-subtitle">Manage bills, payments, and receipts</p>
+      </div>
 
       <div className="filter-bar">
         <button className={filter === 'active' ? 'active' : ''} onClick={() => setFilter('active')}>
-          Active Bills
+          <span className="filter-icon">📋</span>
+          <span>Active</span>
         </button>
         <button className={filter === 'settled' ? 'active' : ''} onClick={() => setFilter('settled')}>
-          Settled
+          <span className="filter-icon">✅</span>
+          <span>Settled</span>
         </button>
         <button className={filter === 'cancelled' ? 'active' : ''} onClick={() => setFilter('cancelled')}>
-          Cancelled
+          <span className="filter-icon">❌</span>
+          <span>Cancelled</span>
         </button>
         <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
-          All Bills
+          <span className="filter-icon">📑</span>
+          <span>All Bills</span>
         </button>
       </div>
 
       {loading ? (
-        <div className="loading">Loading bills...</div>
+        <div className="loading-state">
+          <div className="spinner"></div>
+          <p>Loading bills...</p>
+        </div>
       ) : (
         <div className="bills-layout">
           <div className="bills-list">
-            <h2>Bills ({bills.length})</h2>
+            <div className="list-header">
+              <h2>Bills</h2>
+              <span className="count-badge">{bills.length}</span>
+            </div>
             {bills.length === 0 ? (
-              <p className="no-bills">No bills found</p>
+              <div className="empty-state">
+                <span className="empty-icon">📭</span>
+                <p>No bills found</p>
+                <span className="empty-hint">Try changing the filter</span>
+              </div>
             ) : (
               bills.map(bill => (
                 <div 
@@ -261,23 +272,38 @@ const Billing = () => {
                   className={`bill-card ${selectedBill?._id === bill._id ? 'selected' : ''}`}
                   onClick={() => handleViewBill(bill._id)}
                 >
-                  <div className="bill-header">
-                    <span className="bill-number">{bill.billNumber}</span>
+                  <div className="bill-card-header">
+                    <div className="bill-number-wrap">
+                      <span className="bill-number">#{bill.billNumber}</span>
+                      <span className="bill-table">🪑 Table {bill.tableNumber}</span>
+                    </div>
                     {getStatusBadge(bill.status)}
                   </div>
-                  <div className="bill-info">
-                    <p>🪑 Table: {bill.tableNumber}</p>
-                    <p>💵 Total: ₹{bill.totalAmount}</p>
-                    <p>💳 Paid: ₹{bill.amountPaid} | ⏳ Due: ₹{bill.amountRemaining}</p>
+                  
+                  <div className="bill-card-body">
+                    <div className="bill-amount-row">
+                      <div className="amount-item">
+                        <span className="amount-label">Total</span>
+                        <span className="amount-value">₹{bill.totalAmount}</span>
+                      </div>
+                      <div className="amount-item">
+                        <span className="amount-label">Paid</span>
+                        <span className="amount-value paid">₹{bill.amountPaid}</span>
+                      </div>
+                      <div className="amount-item">
+                        <span className="amount-label">Due</span>
+                        <span className="amount-value due">₹{bill.amountRemaining}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="bill-footer">
+
+                  <div className="bill-card-footer">
                     {getPaymentBadge(bill.paymentStatus)}
-                    <span className="bill-date">{new Date(bill.createdAt).toLocaleDateString()}</span>
+                    <span className="bill-date">{new Date(bill.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
                   
-                  {/* ⬇️ Quick WhatsApp Button */}
                   <button 
-                    className="whatsapp-test-btn"
+                    className="whatsapp-quick-btn"
                     onClick={(e) => {
                       e.stopPropagation();
                       const message = `🍽️ *DineSync Bill*
@@ -290,7 +316,8 @@ Tap to view full bill!`.trim();
                       window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
                     }}
                   >
-                    📱 Quick WhatsApp
+                    <span>📱</span>
+                    <span>Quick WhatsApp</span>
                   </button>
                 </div>
               ))
@@ -301,123 +328,156 @@ Tap to view full bill!`.trim();
             {selectedBill ? (
               <>
                 <div className="detail-header">
-                  <h2>Bill #{selectedBill.billNumber}</h2>
+                  <div className="detail-title">
+                    <h2>Bill #{selectedBill.billNumber}</h2>
+                    <span className="detail-table">Table {selectedBill.tableNumber}</span>
+                  </div>
                   <div className="header-actions">
                     {selectedBill.status === 'active' && (
                       <>
-                        <button className="btn-pay" onClick={() => setShowPaymentModal(true)} disabled={selectedBill.amountRemaining <= 0}>
-                          💳 Pay
+                        <button className="btn-action btn-pay" onClick={() => setShowPaymentModal(true)} disabled={selectedBill.amountRemaining <= 0}>
+                          <span>💳</span> Pay
                         </button>
-                        <button className="btn-split" onClick={() => setShowSplitModal(true)} disabled={selectedBill.amountRemaining <= 0}>
-                          ✂️ Split
+                        <button className="btn-action btn-split" onClick={() => setShowSplitModal(true)} disabled={selectedBill.amountRemaining <= 0}>
+                          <span>✂️</span> Split
                         </button>
-                        <button className="btn-discount" onClick={() => setShowDiscountModal(true)}>
-                          🏷️ Discount
+                        <button className="btn-action btn-discount" onClick={() => setShowDiscountModal(true)}>
+                          <span>🏷️</span> Discount
                         </button>
-                        <button className="btn-cancel" onClick={() => handleCancelBill(selectedBill._id)}>
-                          ❌ Cancel
+                        <button className="btn-action btn-cancel" onClick={() => handleCancelBill(selectedBill._id)}>
+                          <span>❌</span> Cancel
                         </button>
                       </>
                     )}
-                    <button className="btn-receipt" onClick={() => handleViewReceipt(selectedBill._id)}>
-                      🧾 Receipt
+                    <button className="btn-action btn-receipt" onClick={() => handleViewReceipt(selectedBill._id)}>
+                      <span>🧾</span> Receipt
                     </button>
                   </div>
                 </div>
 
                 <div className="detail-info">
-                  <p><strong>Table:</strong> {selectedBill.tableNumber}</p>
-                  <p><strong>Status:</strong> {getStatusBadge(selectedBill.status)}</p>
-                  <p><strong>Payment:</strong> {getPaymentBadge(selectedBill.paymentStatus)}</p>
-                  <p><strong>Method:</strong> {(selectedBill.paymentMethod || 'NONE').toUpperCase()}</p>
+                  <div className="info-item">
+                    <span className="info-label">Status</span>
+                    <span className="info-value">{getStatusBadge(selectedBill.status)}</span>
+                  </div>
+                  <div className="info-item">
+                    <span className="info-label">Payment</span>
+                    <span className="info-value">{getPaymentBadge(selectedBill.paymentStatus)}</span>
+                  </div>
+                  <div className="info-item">
+                    <span className="info-label">Method</span>
+                    <span className="info-value method">{(selectedBill.paymentMethod || 'NONE').toUpperCase()}</span>
+                  </div>
+                  <div className="info-item">
+                    <span className="info-label">Date</span>
+                    <span className="info-value">{new Date(selectedBill.createdAt).toLocaleDateString('en-IN')}</span>
+                  </div>
                 </div>
 
                 <div className="items-section">
                   <h3>🍽️ Order Items</h3>
                   {selectedBill.items && selectedBill.items.length > 0 ? (
-                    <table className="items-table">
-                      <thead>
-                        <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
-                      </thead>
-                      <tbody>
-                        {selectedBill.items.map((item, idx) => (
-                          <tr key={idx}>
-                            <td>{item.name}</td>
-                            <td>{item.quantity}</td>
-                            <td>₹{item.price}</td>
-                            <td>₹{item.amount}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="table-wrapper">
+                      <table className="items-table">
+                        <thead>
+                          <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
+                        </thead>
+                        <tbody>
+                          {selectedBill.items.map((item, idx) => (
+                            <tr key={idx}>
+                              <td className="item-name">{item.name}</td>
+                              <td>{item.quantity}</td>
+                              <td>₹{item.price}</td>
+                              <td className="amount">₹{item.amount}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : (
-                    <p className="no-data">No items found</p>
+                    <div className="no-data">No items found</div>
                   )}
                 </div>
 
                 <div className="amount-summary">
-                  <div className="summary-row"><span>Subtotal:</span><span>₹{selectedBill.subtotal || 0}</span></div>
-                  <div className="summary-row"><span>GST ({selectedBill.gstRate || 0}%):</span><span>₹{selectedBill.gstAmount || 0}</span></div>
+                  <div className="summary-row"><span>Subtotal</span><span>₹{selectedBill.subtotal || 0}</span></div>
+                  <div className="summary-row"><span>GST ({selectedBill.gstRate || 0}%)</span><span>₹{selectedBill.gstAmount || 0}</span></div>
                   {selectedBill.discountAmount > 0 && (
-                    <div className="summary-row discount"><span>Discount ({selectedBill.discountReason}):</span><span>-₹{selectedBill.discountAmount}</span></div>
+                    <div className="summary-row discount"><span>Discount ({selectedBill.discountReason})</span><span>-₹{selectedBill.discountAmount}</span></div>
                   )}
-                  <div className="summary-row total"><span>Total Amount:</span><span>₹{selectedBill.totalAmount || 0}</span></div>
-                  <div className="summary-row paid"><span>Amount Paid:</span><span>₹{selectedBill.amountPaid || 0}</span></div>
-                  <div className="summary-row remaining"><span>Amount Remaining:</span><span>₹{selectedBill.amountRemaining || 0}</span></div>
+                  <div className="summary-row total"><span>Total Amount</span><span>₹{selectedBill.totalAmount || 0}</span></div>
+                  <div className="summary-row paid"><span>Amount Paid</span><span>₹{selectedBill.amountPaid || 0}</span></div>
+                  <div className="summary-row remaining"><span>Amount Remaining</span><span>₹{selectedBill.amountRemaining || 0}</span></div>
                 </div>
 
                 {selectedBill.isSplit && selectedBill.splitDetails && selectedBill.splitDetails.length > 0 && (
                   <div className="split-section">
                     <h3>✂️ Split Details ({selectedBill.splitType})</h3>
-                    <table className="split-table">
-                      <thead><tr><th>Customer</th><th>Amount</th><th>Status</th><th>Method</th></tr></thead>
-                      <tbody>
-                        {selectedBill.splitDetails.map((split, idx) => (
-                          <tr key={idx}>
-                            <td>{split.customerName}</td>
-                            <td>₹{split.amount}</td>
-                            <td><span className={split.paymentStatus === 'paid' ? 'paid' : 'pending'}>{split.paymentStatus.toUpperCase()}</span></td>
-                            <td>{(split.paymentMethod || 'CASH').toUpperCase()}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="table-wrapper">
+                      <table className="split-table">
+                        <thead><tr><th>Customer</th><th>Amount</th><th>Status</th><th>Method</th></tr></thead>
+                        <tbody>
+                          {selectedBill.splitDetails.map((split, idx) => (
+                            <tr key={idx}>
+                              <td>{split.customerName}</td>
+                              <td>₹{split.amount}</td>
+                              <td><span className={split.paymentStatus === 'paid' ? 'paid' : 'pending'}>{split.paymentStatus.toUpperCase()}</span></td>
+                              <td>{(split.paymentMethod || 'CASH').toUpperCase()}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
 
                 {selectedBill.payments && selectedBill.payments.length > 0 && (
                   <div className="payments-section">
                     <h3>💳 Payment History</h3>
-                    <table className="payments-table">
-                      <thead><tr><th>Method</th><th>Amount</th><th>Transaction ID</th><th>Date</th></tr></thead>
-                      <tbody>
-                        {selectedBill.payments.map((payment, idx) => (
-                          <tr key={idx}>
-                            <td>{(payment.method || 'CASH').toUpperCase()}</td>
-                            <td>₹{payment.amount}</td>
-                            <td>{payment.transactionId || '-'}</td>
-                            <td>{new Date(payment.paidAt).toLocaleString()}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="table-wrapper">
+                      <table className="payments-table">
+                        <thead><tr><th>Method</th><th>Amount</th><th>Transaction ID</th><th>Date</th></tr></thead>
+                        <tbody>
+                          {selectedBill.payments.map((payment, idx) => (
+                            <tr key={idx}>
+                              <td><span className="method-tag">{(payment.method || 'CASH').toUpperCase()}</span></td>
+                              <td className="amount">₹{payment.amount}</td>
+                              <td className="txn-id">{payment.transactionId || '-'}</td>
+                              <td>{new Date(payment.paidAt).toLocaleString('en-IN')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </>
             ) : (
-              <div className="no-selection"><p>Select a bill to view details</p></div>
+              <div className="no-selection">
+                <div className="no-selection-content">
+                  <span className="no-selection-icon">📋</span>
+                  <p>Select a bill to view details</p>
+                  <span className="no-selection-hint">Click on any bill from the list</span>
+                </div>
+              </div>
             )}
           </div>
         </div>
       )}
 
-      {/* ⬇️ PAYMENT MODAL WITH UPI QR */}
+      {/* Payment Modal */}
       {showPaymentModal && selectedBill && (
         <div className="modal-overlay" onClick={() => setShowPaymentModal(false)}>
           <div className="modal payment-modal" onClick={e => e.stopPropagation()}>
-            <h2>💳 Process Payment</h2>
-            <p>Bill: #{selectedBill.billNumber} | Table: {selectedBill.tableNumber}</p>
-            <p className="due-amount">Amount Due: ₹{selectedBill.amountRemaining}</p>
+            <div className="modal-header">
+              <h2>💳 Process Payment</h2>
+              <button className="modal-close" onClick={() => setShowPaymentModal(false)}>✕</button>
+            </div>
+            
+            <div className="modal-bill-info">
+              <p>Bill #{selectedBill.billNumber} • Table {selectedBill.tableNumber}</p>
+              <p className="due-amount">Amount Due: ₹{selectedBill.amountRemaining}</p>
+            </div>
             
             <form onSubmit={handlePayment}>
               <div className="form-group">
@@ -428,21 +488,24 @@ Tap to view full bill!`.trim();
                     className={`method-btn ${paymentData.paymentMethod === 'cash' ? 'active' : ''}`}
                     onClick={() => setPaymentData({...paymentData, paymentMethod: 'cash'})}
                   >
-                    💵 Cash
+                    <span className="method-icon">💵</span>
+                    <span>Cash</span>
                   </button>
                   <button 
                     type="button"
                     className={`method-btn ${paymentData.paymentMethod === 'card' ? 'active' : ''}`}
                     onClick={() => setPaymentData({...paymentData, paymentMethod: 'card'})}
                   >
-                    💳 Card
+                    <span className="method-icon">💳</span>
+                    <span>Card</span>
                   </button>
                   <button 
                     type="button"
                     className={`method-btn ${paymentData.paymentMethod === 'upi' ? 'active' : ''}`}
                     onClick={() => setPaymentData({...paymentData, paymentMethod: 'upi'})}
                   >
-                    📱 UPI
+                    <span className="method-icon">📱</span>
+                    <span>UPI</span>
                   </button>
                 </div>
               </div>
@@ -461,7 +524,6 @@ Tap to view full bill!`.trim();
                 />
               </div>
 
-              {/* ⬇️ UPI QR CODE */}
               {paymentData.paymentMethod === 'upi' && paymentData.amount > 0 && (
                 <div className="upi-qr-section">
                   <label>📲 Scan QR to Pay ₹{paymentData.amount}</label>
@@ -474,7 +536,7 @@ Tap to view full bill!`.trim();
                     <p className="qr-hint">Customer scan & pay via any UPI app</p>
                   </div>
                   <div className="upi-apps-hint">
-                    <span>Works with: GPay | PhonePe | Paytm | Any UPI</span>
+                    <span>Works with GPay, PhonePe, Paytm & all UPI apps</span>
                   </div>
                 </div>
               )}
@@ -508,7 +570,7 @@ Tap to view full bill!`.trim();
               </div>
 
               <div className="form-group">
-                <label>📱 WhatsApp Number (for Receipt)</label>
+                <label>WhatsApp Number (for Receipt)</label>
                 <input 
                   type="tel"
                   value={paymentData.receiptPhone}
@@ -523,7 +585,7 @@ Tap to view full bill!`.trim();
                   Cancel
                 </button>
                 <button type="submit" className="btn-primary">
-                  ✅ Confirm Payment Received
+                  <span>✅</span> Confirm Payment
                 </button>
               </div>
             </form>
@@ -535,8 +597,11 @@ Tap to view full bill!`.trim();
       {showSplitModal && selectedBill && (
         <div className="modal-overlay" onClick={() => setShowSplitModal(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2>✂️ Split Bill</h2>
-            <p>Total: ₹{selectedBill.totalAmount}</p>
+            <div className="modal-header">
+              <h2>✂️ Split Bill</h2>
+              <button className="modal-close" onClick={() => setShowSplitModal(false)}>✕</button>
+            </div>
+            <p className="modal-subtitle">Total: ₹{selectedBill.totalAmount}</p>
             <form onSubmit={handleSplit}>
               <div className="form-group">
                 <label>Split Type</label>
@@ -574,8 +639,11 @@ Tap to view full bill!`.trim();
       {showDiscountModal && selectedBill && (
         <div className="modal-overlay" onClick={() => setShowDiscountModal(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2>🏷️ Apply Discount</h2>
-            <p>Current Total: ₹{selectedBill.totalAmount}</p>
+            <div className="modal-header">
+              <h2>🏷️ Apply Discount</h2>
+              <button className="modal-close" onClick={() => setShowDiscountModal(false)}>✕</button>
+            </div>
+            <p className="modal-subtitle">Current Total: ₹{selectedBill.totalAmount}</p>
             <form onSubmit={handleDiscount}>
               <div className="form-group">
                 <label>Discount Amount (₹)</label>
@@ -597,52 +665,57 @@ Tap to view full bill!`.trim();
         </div>
       )}
 
-      {/* ⬇️ RECEIPT MODAL WITH WHATSAPP */}
+      {/* Receipt Modal */}
       {showReceiptModal && receiptData && (
         <div className="modal-overlay" onClick={() => setShowReceiptModal(false)}>
           <div className="modal receipt-modal" onClick={e => e.stopPropagation()}>
             <div className="receipt">
               <div className="receipt-header">
-                <h2>🧾 Receipt</h2>
+                <div className="receipt-logo">🍽️</div>
+                <h2>DineSync</h2>
+                <p className="receipt-title">Bill Receipt</p>
                 <p>Bill #: {receiptData.billNumber}</p>
                 <p>Table: {receiptData.tableNumber}</p>
+                <p className="receipt-date">{new Date().toLocaleString('en-IN')}</p>
               </div>
+              
+              <div className="receipt-divider"></div>
               
               <div className="receipt-items">
                 {receiptData.items?.map((item, idx) => (
                   <div key={idx} className="receipt-item">
-                    <span>{item.name} x{item.quantity}</span>
-                    <span>₹{item.amount}</span>
+                    <div className="receipt-item-left">
+                      <span className="receipt-item-name">{item.name}</span>
+                      <span className="receipt-item-qty">x{item.quantity}</span>
+                    </div>
+                    <span className="receipt-item-price">₹{item.amount}</span>
                   </div>
                 ))}
               </div>
 
+              <div className="receipt-divider"></div>
+
               <div className="receipt-summary">
-                <p>Subtotal: ₹{receiptData.subtotal || 0}</p>
-                <p>GST ({receiptData.gstRate || 0}%): ₹{receiptData.gstAmount || 0}</p>
-                {receiptData.discountAmount > 0 && <p>Discount: -₹{receiptData.discountAmount}</p>}
-                <p className="receipt-total">Total: ₹{receiptData.totalAmount || 0}</p>
-                <p>Paid: ₹{receiptData.amountPaid || 0}</p>
+                <div className="summary-line"><span>Subtotal</span><span>₹{receiptData.subtotal || 0}</span></div>
+                <div className="summary-line"><span>GST ({receiptData.gstRate || 0}%)</span><span>₹{receiptData.gstAmount || 0}</span></div>
+                {receiptData.discountAmount > 0 && <div className="summary-line discount"><span>Discount</span><span>-₹{receiptData.discountAmount}</span></div>}
+                <div className="summary-line total"><span>Total</span><span>₹{receiptData.totalAmount || 0}</span></div>
+                <div className="summary-line paid"><span>Paid</span><span>₹{receiptData.amountPaid || 0}</span></div>
               </div>
               
               <div className="receipt-footer">
-                <hr />
+                <div className="receipt-divider"></div>
                 <p>Thank you for dining with us! 🙏</p>
                 <p>Visit again soon!</p>
                 <p className="powered-by">Powered by DineSync</p>
               </div>
             </div>
 
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => setShowReceiptModal(false)}>
-                Close
-              </button>
-              <button className="btn-primary" onClick={() => window.print()}>
-                🖨️ Print
-              </button>
-              
+            <div className="modal-actions receipt-actions">
+              <button className="btn-secondary" onClick={() => setShowReceiptModal(false)}>Close</button>
+              <button className="btn-primary" onClick={() => window.print()}>🖨️ Print</button>
               <button 
-                className="whatsapp-btn" 
+                className="btn-whatsapp" 
                 onClick={() => {
                   const message = `
 🍽️ *DineSync - Bill Receipt*
@@ -671,7 +744,7 @@ Thank you! 🙏
                   window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
                 }}
               >
-                📱 WhatsApp
+                <span>📱</span> WhatsApp
               </button>
             </div>
           </div>
