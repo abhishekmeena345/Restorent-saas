@@ -68,8 +68,8 @@ const Billing = () => {
   };
 
   const generateUPILink = (amount, billNumber) => {
-    const upiId = 'yourrestaurant@upi';
-    const name = 'DineSync Restaurant';
+    const upiId = '9302277345@ibl';
+    const name = 'Abhihsek hotel';
     return `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR&tn=${encodeURIComponent('Bill ' + billNumber)}`;
   };
 
